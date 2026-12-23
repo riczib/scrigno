@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https:; frame-src blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scrigno">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Scrigno</title>
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--ink:#1d1b18;--mute:#6f6a62;--line:#e4e0d8;--acc:#2f5d50;--acc-ink:#fff;--acc2:#e3ece6;--danger:#b3261e;--r:14px;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1d1c1a;--ink:#f1eee8;--mute:#a39e95;--line:#33312d;--acc:#7fb8a4;--acc-ink:#0f1f1a;--acc2:#21302a;--danger:#f2857c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding-bottom:calc(var(--sb) + 90px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 10px) 14px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.3px}
+.grow{flex:1}
+.icon,.ghost{border:0;background:transparent;padding:8px 10px;border-radius:10px;font-size:17px}
+.ghost{color:var(--acc);font-weight:600}
+.sync{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--mute);white-space:nowrap}
+.sync.err{color:var(--danger);border-color:var(--danger)}
+.wrap{padding:0 14px}
+.search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chip.tag{font-size:13px;padding:5px 11px}
+.list{display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;text-align:left;width:100%}
+.thumb{flex:none;width:48px;height:48px;border-radius:10px;background:var(--acc2);display:grid;place-items:center;font-size:24px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.it-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-s{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-b{min-width:0;flex:1}
+.empty{text-align:center;color:var(--mute);padding:50px 20px}
+.fab{position:fixed;right:18px;bottom:calc(var(--sb) + 22px);width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-ink);font-size:30px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 14px;overflow:hidden}
+.detail-h{padding:6px 14px 4px;text-align:center}
+.detail-h .big{font-size:44px}
+.detail-h h1{margin:4px 0 2px;font-size:24px;letter-spacing:-.3px;word-break:break-word}
+.meta{color:var(--mute);font-size:14px}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.tagrow span{background:var(--acc2);color:var(--acc);border-radius:999px;padding:3px 10px;font-size:13px}
+.frow{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.fb{flex:1;min-width:0}
+.fl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.fv{font-size:17px;word-break:break-all;font-variant-numeric:tabular-nums}
+.mini{border:1px solid var(--line);background:transparent;border-radius:9px;padding:6px 9px;font-size:13px}
+.atts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+.att{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--acc2);overflow:hidden;display:grid;place-items:center;padding:4px;font-size:12px;text-align:center;word-break:break-all}
+.att img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.att .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;z-index:2}
+.sec-h{margin:18px 18px 4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.notes{padding:12px;white-space:pre-wrap;word-break:break-word}
+.form{padding:4px 14px}
+.form label.f{display:block;margin:12px 0 0;font-size:13px;color:var(--mute)}
+.form input[type=text],.form input[type=password],.form input[type=url],.form select,.form textarea,.inp{width:100%;margin-top:4px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none}
+.form textarea{min-height:110px;resize:vertical}
+.efield{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px}
+.efield input[type=text]{border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--bg);outline:none;width:100%}
+.efield .e-flabel{font-size:13px;font-weight:600}
+.efield .row2{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.efield .row2 input[type=text]{flex:1}
+.e-fval.sec:not(:focus){-webkit-text-security:disc}
+.sw{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);white-space:nowrap}
+.btn,.primary,.danger-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:12px 16px;border:1px solid var(--line);background:var(--card);font-weight:600;text-align:center}
+.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);width:100%;margin-top:16px}
+.danger-b{color:var(--danger);border-color:var(--danger);background:transparent;width:calc(100% - 28px);margin:20px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.link{border:0;background:none;color:var(--acc);font-weight:600;padding:14px;width:100%}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 12px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.setting:last-child{border-bottom:0}
+.setting small{display:block;color:var(--mute);font-size:13px}
+.setting select{border:1px solid var(--line);border-radius:9px;padding:6px;background:var(--bg)}
+.lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 20px) 24px 30px;text-align:center}
+.lock h1{margin:10px 0 4px;font-size:28px}
+.lock p{color:var(--mute);margin:4px 0 18px}
+.lock .inp{max-width:340px}
+.lock .primary{max-width:340px}
+.logo{width:76px;height:76px;border-radius:20px;background:var(--acc);display:grid;place-items:center;font-size:38px}
+.dots{display:flex;gap:14px;margin:6px 0 26px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}
+.dots i.on{background:var(--acc)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,78px);gap:14px}
+.pad button,.pad span{width:78px;height:78px;border-radius:50%;border:0;background:var(--card);font-size:28px;box-shadow:0 1px 0 var(--line)}
+.pad span{background:transparent;box-shadow:none}
+.pad .sm{font-size:15px}
+.setup{max-width:520px;margin:0 auto;padding:calc(var(--st) + 24px) 18px 40px}
+.setup h1{font-size:26px;margin:14px 0 6px}
+.setup p,.hint{color:var(--mute)}
+.hint{font-size:13px;margin:6px 0}
+.code{font-family:ui-monospace,Menlo,monospace;background:var(--acc2);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+.steps{color:var(--mute);font-size:13px;margin-bottom:8px}
+.sheet{position:fixed;inset:0;z-index:20}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.sheet-body{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 14px calc(var(--sb) + 20px)}
+.sheet-body h2{margin:4px 4px 10px;font-size:20px}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.types button{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:15px}
+.types button b{font-size:24px;font-weight:400}
+.icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.icons label{font-size:24px;padding:6px;border-radius:10px;border:1px solid var(--line)}
+.icons input{display:none}
+.icons input:checked+span{outline:2px solid var(--acc);outline-offset:6px;border-radius:6px}
+.viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+.viewer .vb{display:flex;gap:8px;padding:calc(var(--st) + 8px) 12px 8px;background:#000}
+.viewer .vb button{border:0;background:#222;color:#fff;border-radius:10px;padding:8px 12px}
+.viewer .vc{flex:1;display:grid;place-items:center;overflow:auto;color:#ccc}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer iframe{width:100%;height:100%;border:0;background:#fff}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:40;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.busy{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-weight:600}
+.busy div{background:#222;padding:16px 22px;border-radius:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet" class="sheet hidden"></div>
+<div id="viewer" class="viewer hidden"></div>
+<div id="toast" class="toast"></div>
+<div id="busy" class="busy hidden"><div>Attendere…</div></div>
+<input type="file" id="inCam" accept="image/*" capture="environment" style="position:fixed;left:-9999px;opacity:0">
+<input type="file" id="inFile" accept="image/*,application/pdf" multiple style="position:fixed;left:-9999px;opacity:0">
+<input type="file" id="inImport" accept=".json,application/json" style="position:fixed;left:-9999px;opacity:0">
+<script>
+'use strict';
+/* ============================================================
+   Scrigno — archivio personale cifrato, sincronizzato con Nextcloud
+   Tutto viene cifrato sul dispositivo (AES-256-GCM). Nextcloud
+   riceve solo file cifrati.
+   ============================================================ */
+const VERSION = '1.0.0';
+const REMOTE_DIR = 'Scrigno';
+const PBKDF2_ITER = 600000;   // master password
+const PIN_ITER = 310000;      // PIN locale
+const MAX_PIN_FAILS = 5;
+
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : [...rnd(16)].map(b => b.toString(16).padStart(2, '0')).join('');
+function b64(buf){ const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+
+/* ---------------- Tipi di documento ---------------- */
+const TYPES = {
+  id:       {n:"Carta d'identità", i:'🪪', f:[['Numero',0],['Nome e cognome',0],['Data di nascita',0],['Comune di rilascio',0],['Data di rilascio',0],['Scadenza',0]]},
+  passport: {n:'Passaporto', i:'🛂', f:[['Numero',0],['Nome e cognome',0],['Nazionalità',0],['Data di rilascio',0],['Scadenza',0]]},
+  license:  {n:'Patente', i:'🚗', f:[['Numero',0],['Categorie',0],['Data di rilascio',0],['Scadenza',0]]},
+  health:   {n:'Tessera sanitaria / CF', i:'🏥', f:[['Codice fiscale',0],['Numero tessera',0],['Scadenza',0]]},
+  bank:     {n:'Conto bancario', i:'🏦', f:[['Banca',0],['Intestatario',0],['IBAN',0],['BIC/SWIFT',0],['Codice cliente',1]]},
+  card:     {n:'Carta di pagamento', i:'💳', f:[['Circuito',0],['Intestatario',0],['Numero',1],['Scadenza',0],['CVV',1],['PIN',1]]},
+  login:    {n:'Account / accesso', i:'🔑', f:[['Sito o servizio',0],['Utente',0],['Password',1]]},
+  insurance:{n:'Assicurazione', i:'🛡️', f:[['Compagnia',0],['Numero polizza',0],['Scadenza',0]]},
+  other:    {n:'Documento generico', i:'📄', f:[]},
+  note:     {n:'Nota sicura', i:'📝', f:[]},
+};
+const DEFAULT_FOLDERS = [['Identità','🪪'],['Banche e carte','🏦'],['Salute','🏥'],['Casa','🏠'],['Veicoli','🚗'],['Lavoro e studio','🎓']];
+const FOLDER_ICONS = ['📁','🪪','🏦','💳','🏥','🏠','🚗','🎓','💼','✈️','👪','🧾','🔑','🐾','⭐'];
+
+/* ---------------- IndexedDB ---------------- */
+let _db;
+function db(){
+  if (_db) return Promise.resolve(_db);
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('scrigno', 1);
+    r.onupgradeneeded = () => { const d = r.result;
+      d.createObjectStore('kv'); d.createObjectStore('records', {keyPath:'id'}); d.createObjectStore('blobs', {keyPath:'id'});
+      d.createObjectStore('blobq'); d.createObjectStore('blobdel'); };
+    r.onsuccess = () => { _db = r.result; res(_db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx(store, mode, fn){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(store, mode); const req = fn(t.objectStore(store)); let out;
+    if (req) req.onsuccess = () => { out = req.result; };
+    t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const idb = {
+  get: (s, k) => tx(s, 'readonly', st => st.get(k)),
+  put: (s, v, k) => tx(s, 'readwrite', st => k === undefined ? st.put(v) : st.put(v, k)),
+  del: (s, k) => tx(s, 'readwrite', st => st.delete(k)),
+  all: s => tx(s, 'readonly', st => st.getAll()),
+  keys: s => tx(s, 'readonly', st => st.getAllKeys()),
+  count: s => tx(s, 'readonly', st => st.count()),
+};
+const kv = { get: k => idb.get('kv', k), set: (k, v) => idb.put('kv', v, k), del: k => idb.del('kv', k) };
+
+/* ---------------- Crittografia ---------------- */
+async function pbkdf2Key(secret, salt, iter){
+  const base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function seal(key, data, aad){
+  const iv = rnd(12); const p = {name:'AES-GCM', iv}; if (aad) p.additionalData = enc.encode(aad);
+  const ct = await crypto.subtle.encrypt(p, key, data);
+  const out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12); return out.buffer;
+}
+async function unseal(key, buf, aad){
+  const u = new Uint8Array(buf); const p = {name:'AES-GCM', iv:u.slice(0, 12)}; if (aad) p.additionalData = enc.encode(aad);
+  return crypto.subtle.decrypt(p, key, u.slice(12));
+}
+const importDek = raw => crypto.subtle.importKey('raw', raw, {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+const sealJSON = (key, obj, aad) => seal(key, enc.encode(JSON.stringify(obj)), aad);
+const openJSON = async (key, buf, aad) => JSON.parse(dec.decode(await unseal(key, buf, aad)));
+
+async function makeHeader(password, dekRaw){
+  const salt = rnd(16); const k = await pbkdf2Key(password, salt, PBKDF2_ITER);
+  return {format:'scrigno-vault', v:1, kdf:{alg:'PBKDF2-SHA256', iter:PBKDF2_ITER, salt:b64(salt)}, wrapped:b64(await seal(k, dekRaw, 'vault-key')), updated:Date.now()};
+}
+async function openHeader(h, password){
+  const k = await pbkdf2Key(password, unb64(h.kdf.salt), h.kdf.iter);
+  try { return new Uint8Array(await unseal(k, unb64(h.wrapped), 'vault-key')); }
+  catch { throw new Error('Master password errata'); }
+}
+async function setPin(dekRaw, pin){
+  const salt = rnd(16); const k = await pbkdf2Key(pin, salt, PIN_ITER);
+  await kv.set('pin', {salt:b64(salt), iter:PIN_ITER, wrapped:await seal(k, dekRaw, 'pin')});
+  await kv.set('pinFails', 0);
+}
+
+/* ---------------- Biometria (WebAuthn PRF) ---------------- */
+async function bioAvailable(){
+  try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch { return false; }
+}
+async function prfKey(out){
+  const k = await crypto.subtle.importKey('raw', out, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF', hash:'SHA-256', salt:new Uint8Array(32), info:enc.encode('scrigno-bio')}, k, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function bioGet(rawId, salt){
+  const a = await navigator.credentials.get({publicKey:{challenge:rnd(32), rpId:location.hostname, allowCredentials:[{type:'public-key', id:rawId}], userVerification:'required', timeout:60000, extensions:{prf:{eval:{first:salt}}}}});
+  const r = a.getClientExtensionResults();
+  if (!r.prf || !r.prf.results || !r.prf.results.first) throw new Error('Questo dispositivo non supporta lo sblocco biometrico per le web app');
+  return r.prf.results.first;
+}
+async function bioEnroll(dekRaw){
+  const salt = rnd(32);
+  const cred = await navigator.credentials.create({publicKey:{
+    challenge:rnd(32), rp:{name:'Scrigno', id:location.hostname},
+    user:{id:rnd(16), name:'scrigno-' + new Date().toISOString().slice(0,10), displayName:'Scrigno'},
+    pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred'},
+    timeout:60000, extensions:{prf:{eval:{first:salt}}}}});
+  const ext = cred.getClientExtensionResults();
+  let out = ext.prf && ext.prf.results && ext.prf.results.first;
+  if (!out) out = await bioGet(cred.rawId, salt);
+  const key = await prfKey(out);
+  await kv.set('bio', {credId:b64(cred.rawId), salt:b64(salt), wrapped:await seal(key, dekRaw, 'bio')});
+}
+async function bioUnlockRaw(){
+  const b = await kv.get('bio'); if (!b) throw new Error('Biometria non attiva');
+  const out = await bioGet(unb64(b.credId), unb64(b.salt));
+  const key = await prfKey(out);
+  return new Uint8Array(await unseal(key, b.wrapped, 'bio'));
+}
+
+/* ---------------- Nextcloud WebDAV ---------------- */
+function davRoot(cfg){
+  let u = cfg.url.trim().replace(/\/+$/, '');
+  if (!/\/remote\.php\//.test(u)) u += '/remote.php/dav/files/' + encodeURIComponent(cfg.user);
+  return u;
+}
+function authHeader(cfg){ return 'Basic ' + b64(enc.encode(cfg.user + ':' + cfg.pass)); }
+function dav(cfg, method, path, o = {}){
+  return fetch(davRoot(cfg) + '/' + REMOTE_DIR + path, {method, body:o.body, headers:{Authorization:authHeader(cfg), ...(o.headers || {})}, cache:'no-store', credentials:'omit'});
+}
+function httpErr(r){ const e = new Error('HTTP ' + r.status); e.status = r.status; return e; }
+function friendly(e){
+  if (e && e.status === 401) return 'Credenziali Nextcloud non valide (usa una password per app)';
+  if (e && e.status === 403) return 'Nextcloud ha rifiutato l\'accesso (403)';
+  if (e && e.status === 404) return 'Indirizzo WebDAV non trovato: controlla l\'URL';
+  if (e && e.status === 507) return 'Spazio su Nextcloud esaurito';
+  if (e instanceof TypeError) return 'Nextcloud non raggiungibile. Controlla la rete e che WebAppPassword consenta l\'origine ' + location.origin;
+  return (e && e.message) || 'Errore sconosciuto';
+}
+async function testNc(cfg){
+  const r = await fetch(davRoot(cfg) + '/', {method:'PROPFIND', headers:{Authorization:authHeader(cfg), Depth:'0'}, cache:'no-store', credentials:'omit'});
+  if (r.status !== 207) throw httpErr(r);
+}
+async function ensureDirs(cfg){
+  for (const p of ['/', '/r/', '/b/']) {
+    const r = await dav(cfg, 'MKCOL', p);
+    if (![201, 405].includes(r.status)) throw httpErr(r);
+  }
+}
+async function davList(cfg, dir){
+  const r = await dav(cfg, 'PROPFIND', dir + '/', {headers:{Depth:'1'}});
+  if (r.status === 404) return {};
+  if (r.status !== 207) throw httpErr(r);
+  const xml = new DOMParser().parseFromString(await r.text(), 'application/xml');
+  const out = {};
+  for (const resp of xml.getElementsByTagNameNS('DAV:', 'response')) {
+    if (resp.getElementsByTagNameNS('DAV:', 'collection').length) continue;
+    const href = decodeURIComponent(resp.getElementsByTagNameNS('DAV:', 'href')[0].textContent);
+    const name = href.replace(/\/$/, '').split('/').pop();
+    const et = resp.getElementsByTagNameNS('DAV:', 'getetag')[0];
+    out[name] = et ? et.textContent.replace(/"/g, '') : String(Math.random());
+  }
+  return out;
+}
+async function pool(arr, n, fn){ let i = 0; const w = async () => { while (i < arr.length) { const x = arr[i++]; await fn(x); } }; await Promise.all(Array.from({length:Math.min(n, arr.length)}, w)); }
+
+/* ---------------- Stato ---------------- */
+const S = {dek:null, dekRaw:null, settings:null, records:new Map(), view:'list', folder:'all', tag:null, q:'', cur:null, draft:null,
+  editorBlobs:new Set(), revealed:new Set(), syncing:false, syncAgain:false, syncErr:null, lastSync:null, pending:0, dirsOk:false,
+  urls:[], hiddenAt:0, activity:Date.now(), pickerAt:0, pinBuf:'', setup:null};
+const app = $('#app');
+
+function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+function busy(on){ $('#busy').classList.toggle('hidden', !on); }
+function openSheet(html){ const s = $('#sheet'); s.innerHTML = `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-body">${html}</div>`; s.classList.remove('hidden'); }
+function closeSheet(){ const s = $('#sheet'); s.classList.add('hidden'); s.innerHTML = ''; }
+
+const items = () => [...S.records.values()].filter(r => r.kind === 'item' && !r.deleted);
+const folders = () => [...S.records.values()].filter(r => r.kind === 'folder' && !r.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name, 'it'));
+const folderMap = () => Object.fromEntries(folders().map(f => [f.id, f]));
+const allTags = () => [...new Set(items().flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, 'it'));
+
+/* ---------------- Record ---------------- */
+async function saveRecord(obj){
+  const prev = S.records.get(obj.id);
+  obj.updatedAt = Math.max(Date.now(), ((prev && prev.updatedAt) || 0) + 1);
+  const cipher = await sealJSON(S.dek, obj, 'rec:' + obj.id);
+  await idb.put('records', {id:obj.id, cipher, updatedAt:obj.updatedAt, etag:null, dirty:true});
+  S.records.set(obj.id, obj);
+  refreshPending(); scheduleSync();
+}
+async function getBlobData(id){
+  let rec = await idb.get('blobs', id);
+  if (!rec) {
+    if (!navigator.onLine) throw new Error('File non ancora scaricato su questo dispositivo');
+    const r = await dav(S.settings, 'GET', '/b/' + id + '.bin');
+    if (!r.ok) throw new Error(r.status === 404 ? 'File non ancora caricato dall\'altro dispositivo' : 'Download non riuscito');
+    rec = {id, cipher:await r.arrayBuffer()}; await idb.put('blobs', rec);
+  }
+  return unseal(S.dek, rec.cipher, 'blob:' + id);
+}
+
+/* ---------------- Sincronizzazione ---------------- */
+let syncTimer = null;
+function scheduleSync(ms = 1500){ clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), ms); }
+async function refreshPending(){
+  try { const recs = await idb.all('records'); S.pending = recs.filter(r => r.dirty).length + await idb.count('blobq') + await idb.count('blobdel'); } catch {}
+  updateBadge();
+}
+function badgeText(){
+  if (S.syncing) return ['⟳ Sincronizzo…', ''];
+  if (!navigator.onLine) return [S.pending ? `Offline · ${S.pending} in attesa` : 'Offline', ''];
+  if (S.syncErr) return ['⚠︎ Errore sync', 'err'];
+  if (S.pending) return [`${S.pending} in attesa`, ''];
+  return ['✓ Sincronizzato', ''];
+}
+function updateBadge(){ const b = $('#syncb'); if (!b) return; const [t, c] = badgeText(); b.textContent = t; b.className = 'sync ' + c; }
+
+async function sync(manual){
+  if (!S.dek || !S.settings) return;
+  if (S.syncing) { S.syncAgain = true; return; }
+  if (!navigator.onLine) { updateBadge(); if (manual) toast('Sei offline: sincronizzo appena torna la rete'); return; }
+  S.syncing = true; updateBadge();
+  let changed = false; const cfg = S.settings; const dek = S.dek;
+  try {
+    if (!S.dirsOk) { await ensureDirs(cfg); S.dirsOk = true; }
+    // 1. intestazione del vault (master password aggiornata su un altro dispositivo)
+    const hr = await dav(cfg, 'GET', '/vault.json');
+    if (hr.status === 200) { const h = await hr.json(); if (h && h.wrapped) await kv.set('header', h); }
+    else if (hr.status === 404) { await dav(cfg, 'PUT', '/vault.json', {body:JSON.stringify(await kv.get('header'))}); }
+    else throw httpErr(hr);
+
+    // 2. scarica i record cambiati
+    const remote = await davList(cfg, '/r');
+    const names = Object.keys(remote).filter(n => n.endsWith('.bin'));
+    await pool(names, 4, async name => {
+      const id = name.slice(0, -4), etag = remote[name];
+      const local = await idb.get('records', id);
+      if (local && local.etag === etag) return;
+      const r = await dav(cfg, 'GET', '/r/' + name);
+      if (r.status === 404) return; if (!r.ok) throw httpErr(r);
+      const cipher = await r.arrayBuffer(); let obj;
+      try { obj = await openJSON(dek, cipher, 'rec:' + id); } catch { console.warn('Record non decifrabile', id); return; }
+      const cur = await idb.get('records', id);
+      if (!cur || obj.updatedAt > cur.updatedAt) {
+        await idb.put('records', {id, cipher, updatedAt:obj.updatedAt, etag, dirty:false});
+        if (S.dek === dek) S.records.set(id, obj); changed = true;
+      } else { cur.etag = etag; if (obj.updatedAt === cur.updatedAt) cur.dirty = false; await idb.put('records', cur); }
+    });
+
+    // 3. carica i file nuovi (prima dei record, così gli altri dispositivi li trovano)
+    for (const id of await idb.keys('blobq')) {
+      const b = await idb.get('blobs', id);
+      if (b) { const r = await dav(cfg, 'PUT', '/b/' + id + '.bin', {body:b.cipher}); if (!r.ok) throw httpErr(r); }
+      await idb.del('blobq', id);
+    }
+    // 4. carica i record modificati
+    for (const rec of (await idb.all('records')).filter(r => r.dirty)) {
+      const r = await dav(cfg, 'PUT', '/r/' + rec.id + '.bin', {body:rec.cipher});
+      if (!r.ok) throw httpErr(r);
+      const cur = await idb.get('records', rec.id);
+      if (cur && cur.updatedAt === rec.updatedAt) { cur.dirty = false; cur.etag = null; await idb.put('records', cur); }
+    }
+    // 5. elimina i file rimossi
+    for (const id of await idb.keys('blobdel')) {
+      const r = await dav(cfg, 'DELETE', '/b/' + id + '.bin');
+      if (!r.ok && r.status !== 404) throw httpErr(r);
+      await idb.del('blobdel', id);
+    }
+    // 6. scarica tutti i file per l'uso offline + pulizia locale
+    if (S.dek !== dek) throw new Error('Archivio bloccato durante la sincronizzazione');
+    const needed = new Set(); for (const it of items()) for (const a of (it.attachments || [])) needed.add(a.id);
+    for (const id of S.editorBlobs) needed.add(id);
+    for (const id of await idb.keys('blobq')) needed.add(id);
+    const localBlobs = new Set(await idb.keys('blobs'));
+    const missing = [...needed].filter(id => !localBlobs.has(id));
+    await pool(missing, 3, async id => {
+      const r = await dav(cfg, 'GET', '/b/' + id + '.bin');
+      if (r.ok) await idb.put('blobs', {id, cipher:await r.arrayBuffer()});
+    });
+    if (S.dek === dek) for (const id of localBlobs) if (!needed.has(id)) await idb.del('blobs', id);
+
+    S.syncErr = null; S.lastSync = Date.now(); await kv.set('lastSync', S.lastSync);
+  } catch (e) {
+    console.error(e); S.syncErr = friendly(e); if (manual) toast(S.syncErr, 5000);
+  } finally {
+    S.syncing = false; await refreshPending();
+    if (changed && S.dek) rerenderAfterSync();
+    if (S.syncAgain) { S.syncAgain = false; scheduleSync(400); }
+  }
+}
+function rerenderAfterSync(){
+  if (S.view === 'list') { const q = $('#q'); const had = q && document.activeElement === q; renderList(); if (had) { const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }
+  else if (S.view === 'detail') render();
+  else if (S.view === 'settings') render();
+}
+
+/* ---------------- Sblocco / blocco ---------------- */
+async function unlockWith(raw){
+  S.dekRaw = raw; S.dek = await importDek(raw);
+  S.settings = await openJSON(S.dek, await kv.get('settings'), 'settings');
+  S.records.clear();
+  for (const r of await idb.all('records')) { try { S.records.set(r.id, await openJSON(S.dek, r.cipher, 'rec:' + r.id)); } catch (e) { console.warn(e); } }
+  S.lastSync = await kv.get('lastSync'); await kv.set('pinFails', 0);
+  S.activity = Date.now(); S.view = 'list'; S.folder = 'all'; S.q = ''; S.tag = null; S.revealed.clear(); S.dirsOk = false;
+  history.replaceState({v:'list'}, '');
+  render(); refreshPending(); sync();
+}
+async function saveSettings(){ await kv.set('settings', await sealJSON(S.dek, S.settings, 'settings')); }
+function lock(){
+  if (S.draft) discardDraft();
+  S.dek = null; if (S.dekRaw) S.dekRaw.fill(0); S.dekRaw = null; S.settings = null; S.records.clear(); S.revealed.clear();
+  S.urls.forEach(u => URL.revokeObjectURL(u)); S.urls = [];
+  closeSheet(); closeViewer(); renderLock();
+}
+async function renderLock(mode){
+  const pin = await kv.get('pin'), bio = await kv.get('bio');
+  if (!pin) mode = 'master';
+  S.view = 'lock'; S.pinBuf = '';
+  if (mode === 'master') {
+    app.innerHTML = `<div class="lock"><div class="logo">🔐</div><h1>Scrigno</h1><p>Inserisci la master password</p>
+      <input class="inp" type="password" id="mpw" autocomplete="current-password" placeholder="Master password">
+      <button class="primary" data-act="unlockMaster">Sblocca</button>
+      ${pin ? '<button class="link" data-act="usePin">Usa il PIN</button>' : ''}</div>`;
+    $('#mpw').addEventListener('keydown', e => { if (e.key === 'Enter') ACT.unlockMaster(); });
+  } else {
+    app.innerHTML = `<div class="lock"><div class="logo">🔐</div><h1>Scrigno</h1><p id="pinmsg">Inserisci il PIN</p>
+      <div class="dots" id="dots">${'<i></i>'.repeat(6)}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d => `<button data-act="pin" data-d="${d}">${d}</button>`).join('')}
+      ${bio ? '<button class="sm" data-act="bio">Face ID /<br>impronta</button>' : '<span></span>'}
+      <button data-act="pin" data-d="0">0</button><button data-act="pinDel">⌫</button></div>
+      <button class="link" data-act="useMaster">Usa la master password</button></div>`;
+  }
+}
+function updateDots(){ $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < S.pinBuf.length)); }
+async function tryPin(){
+  const p = await kv.get('pin'); let raw = null;
+  try { const k = await pbkdf2Key(S.pinBuf, unb64(p.salt), p.iter); raw = new Uint8Array(await unseal(k, p.wrapped, 'pin')); } catch {}
+  if (raw) return unlockWith(raw);
+  const f = ((await kv.get('pinFails')) || 0) + 1; await kv.set('pinFails', f);
+  if (f >= MAX_PIN_FAILS) { await kv.del('pin'); await kv.del('bio'); await kv.set('pinFails', 0); toast('Troppi tentativi: PIN disattivato, serve la master password', 4500); return renderLock('master'); }
+  S.pinBuf = ''; updateDots(); $('#pinmsg').textContent = `PIN errato · ${MAX_PIN_FAILS - f} tentativi rimasti`;
+  const d = $('#dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+}
+
+/* ---------------- Configurazione iniziale ---------------- */
+function renderSetup(){
+  const st = S.setup || (S.setup = {step:'welcome'}); S.view = 'setup';
+  let h = '';
+  if (st.step === 'welcome') h = `<div class="logo">🔐</div><h1>Scrigno</h1>
+    <p>Il tuo archivio personale per documenti, carte e dati bancari. Tutto viene cifrato su questo dispositivo prima di arrivare su Nextcloud.</p>
+    <button class="primary" data-act="setupGo">Inizia</button>`;
+  if (st.step === 'nc') h = `<div class="steps">Passo 1 di 3</div><h1>Collega Nextcloud</h1>
+    <div class="form" style="padding:0">
+    <label class="f">Indirizzo WebDAV<input type="url" id="s-url" placeholder="https://cloud.esempio.it/remote.php/dav/files/utente/" autocapitalize="off" autocorrect="off" value="${esc(st.cfg?.url || '')}"></label>
+    <p class="hint">In Nextcloud: File → Impostazioni file (in basso a sinistra) → WebDAV. Va bene anche solo l'indirizzo del server.</p>
+    <label class="f">Nome utente<input type="text" id="s-user" autocapitalize="off" autocorrect="off" value="${esc(st.cfg?.user || '')}"></label>
+    <label class="f">Password per app<input type="password" id="s-pass" autocomplete="off"></label>
+    <p class="hint">Creala in Impostazioni personali → Sicurezza → "Crea nuova password per app". Non usare la password principale.</p>
+    <p class="hint">Origine da consentire in WebAppPassword: <span class="code">${esc(location.origin)}</span></p>
+    <button class="primary" data-act="ncConnect">Collega</button></div>`;
+  if (st.step === 'create') h = `<div class="steps">Passo 2 di 3</div><h1>Crea la master password</h1>
+    <p>Su Nextcloud non c'è ancora un archivio: ne creo uno nuovo. Servirà la stessa master password per collegare gli altri dispositivi.</p>
+    <div class="form" style="padding:0">
+    <label class="f">Master password (almeno 10 caratteri)<input type="password" id="s-pw1" autocomplete="new-password"></label>
+    <label class="f">Ripeti<input type="password" id="s-pw2" autocomplete="new-password"></label>
+    <p class="hint"><b>Importante:</b> se la dimentichi, i dati non si possono recuperare. Nessuno, nemmeno tu, può decifrarli senza.</p>
+    <button class="primary" data-act="setupCreate">Crea archivio</button></div>`;
+  if (st.step === 'join') h = `<div class="steps">Passo 2 di 3</div><h1>Archivio trovato</h1>
+    <p>Su Nextcloud c'è già un archivio Scrigno. Inserisci la sua master password per collegare questo dispositivo.</p>
+    <div class="form" style="padding:0"><label class="f">Master password<input type="password" id="s-pw" autocomplete="current-password"></label>
+    <button class="primary" data-act="setupJoin">Collega dispositivo</button></div>`;
+  if (st.step === 'pin') h = `<div class="steps">Passo 3 di 3</div><h1>Scegli un PIN</h1>
+    <p>Un PIN di 6 cifre per sbloccare velocemente su questo dispositivo. Dopo ${MAX_PIN_FAILS} errori viene disattivato e serve la master password.</p>
+    <div class="form" style="padding:0">
+    <label class="f">PIN (6 cifre)<input type="password" id="s-pin1" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <label class="f">Ripeti PIN<input type="password" id="s-pin2" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <button class="primary" data-act="setupPin">Continua</button></div>`;
+  if (st.step === 'bio') h = `<h1>Face ID / impronta</h1>
+    <p>Vuoi sbloccare Scrigno anche con la biometria? Il PIN resta sempre disponibile.</p>
+    <button class="primary" data-act="setupBio">Attiva</button><button class="link" data-act="setupFinish">Non ora</button>`;
+  app.innerHTML = `<div class="setup">${h}</div>`;
+}
+
+/* ---------------- Viste ---------------- */
+function render(){
+  if (S.view === 'list') return renderList();
+  if (S.view === 'detail') return renderDetail();
+  if (S.view === 'edit') return renderEditor();
+  if (S.view === 'settings') return renderSettings();
+}
+function go(view){ S.view = view; history.pushState({v:view}, ''); render(); window.scrollTo(0, 0); }
+
+function filtered(){
+  const toks = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean); const fm = folderMap();
+  return items().filter(it => {
+    if (S.folder === 'fav' && !it.fav) return false;
+    if (S.folder !== 'all' && S.folder !== 'fav' && it.folderId !== S.folder) return false;
+    if (S.tag && !(it.tags || []).includes(S.tag)) return false;
+    if (!toks.length) return true;
+    const hay = [it.title, TYPES[it.type]?.n, fm[it.folderId]?.name, ...(it.tags || []).map(t => '#' + t), it.notes,
+      ...(it.fields || []).flatMap(f => [f.label, f.secret ? '' : f.value]), ...(it.attachments || []).map(a => a.name)].join(' ').toLowerCase();
+    const flat = hay.replace(/\s+/g, '');
+    return toks.every(t => hay.includes(t) || flat.includes(t));
+  }).sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (a.title || '').localeCompare(b.title || '', 'it'));
+}
+function itemCard(it, fm){
+  const img = (it.attachments || []).find(a => a.thumb);
+  const f = (it.fields || []).find(x => !x.secret && x.value);
+  const sub = [fm[it.folderId]?.name, f ? `${f.label}: ${f.value}` : TYPES[it.type]?.n].filter(Boolean).join(' · ');
+  return `<button class="item" data-act="open" data-id="${it.id}"><div class="thumb">${img ? `<img src="${img.thumb}" alt="">` : (TYPES[it.type]?.i || '📄')}</div>
+    <div class="it-b"><div class="it-t">${it.fav ? '★ ' : ''}${esc(it.title || 'Senza titolo')}</div><div class="it-s">${esc(sub)}</div></div></button>`;
+}
+function renderListItems(){
+  const fm = folderMap(); const list = filtered();
+  $('#list').innerHTML = list.length ? list.map(it => itemCard(it, fm)).join('')
+    : `<div class="empty">${items().length ? 'Nessun risultato' : 'Nessun documento.<br>Tocca + per aggiungere il primo, anche scattando una foto.'}</div>`;
+}
+function renderList(){
+  const tags = allTags(); const [bt, bc] = badgeText();
+  app.innerHTML = `<header class="top"><div class="brand">Scrigno</div><span class="grow"></span>
+    <button id="syncb" class="sync ${bc}" data-act="syncNow">${bt}</button>
+    <button class="icon" data-act="settings" aria-label="Impostazioni">⚙︎</button><button class="icon" data-act="lock" aria-label="Blocca">🔒</button></header>
+    <div class="wrap search"><input id="q" type="search" placeholder="Cerca nome, IBAN, numero, #tag…" value="${esc(S.q)}" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+    <div class="chips">
+      <button class="chip ${S.folder === 'all' ? 'on' : ''}" data-act="folder" data-id="all">Tutti</button>
+      <button class="chip ${S.folder === 'fav' ? 'on' : ''}" data-act="folder" data-id="fav">★ Preferiti</button>
+      ${folders().map(f => `<button class="chip ${S.folder === f.id ? 'on' : ''}" data-act="folder" data-id="${f.id}">${f.icon || '📁'} ${esc(f.name)}</button>`).join('')}
+      <button class="chip" data-act="newFolder">＋ Cartella</button></div>
+    ${tags.length ? `<div class="chips" style="padding-top:2px">${tags.map(t => `<button class="chip tag ${S.tag === t ? 'on' : ''}" data-act="tag" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
+    <div class="list" id="list"></div>
+    <button class="fab" data-act="add" aria-label="Aggiungi">＋</button>`;
+  renderListItems();
+  $('#q').addEventListener('input', e => { S.q = e.target.value; renderListItems(); });
+}
+
+function renderDetail(){
+  const it = S.records.get(S.cur);
+  if (!it || it.deleted) { S.view = 'list'; return renderList(); }
+  const fm = folderMap(); const t = TYPES[it.type] || TYPES.other;
+  const fields = (it.fields || []).filter(f => f.value);
+  app.innerHTML = `<header class="top"><button class="ghost" data-act="back">‹ Indietro</button><span class="grow"></span>
+    <button class="icon" data-act="fav">${it.fav ? '★' : '☆'}</button><button class="ghost" data-act="edit">Modifica</button></header>
+    <div class="detail-h"><div class="big">${t.i}</div><h1>${esc(it.title || 'Senza titolo')}</h1>
+      <div class="meta">${esc(t.n)}${fm[it.folderId] ? ' · ' + esc(fm[it.folderId].icon + ' ' + fm[it.folderId].name) : ''}</div>
+      ${(it.tags || []).length ? `<div class="tagrow">${it.tags.map(x => `<span>#${esc(x)}</span>`).join('')}</div>` : ''}</div>
+    ${fields.length ? `<div class="card">${fields.map(f => {
+      const show = !f.secret || S.revealed.has(f.id);
+      return `<div class="frow"><div class="fb"><div class="fl">${esc(f.label)}</div><div class="fv">${show ? esc(f.value) : '••••••••'}</div></div>
+        ${f.secret ? `<button class="mini" data-act="reveal" data-f="${f.id}">${show ? 'Nascondi' : 'Mostra'}</button>` : ''}
+        <button class="mini" data-act="copy" data-f="${f.id}">Copia</button></div>`; }).join('')}</div>` : ''}
+    ${(it.attachments || []).length ? `<div class="sec-h">Foto e file</div><div class="card"><div class="atts">${it.attachments.map(a =>
+      `<button class="att" data-act="openAtt" data-a="${a.id}">${a.thumb ? `<img src="${a.thumb}" alt="">` : `📄<br>${esc(a.name)}`}</button>`).join('')}</div></div>` : ''}
+    ${it.notes ? `<div class="sec-h">Note</div><div class="card notes">${esc(it.notes)}</div>` : ''}
+    <p class="hint" style="text-align:center">Modificato il ${new Date(it.updatedAt).toLocaleString('it-IT')}</p>
+    <button class="danger-b" data-act="delItem">Elimina documento</button>`;
+}
+
+function renderEditor(){
+  const d = S.draft; if (!d) { S.view = 'list'; return renderList(); }
+  const fs = folders();
+  app.innerHTML = `<header class="top"><button class="ghost" data-act="back">Annulla</button><span class="grow"></span>
+    <b>${S.records.has(d.id) ? 'Modifica' : 'Nuovo'}</b><span class="grow"></span><button class="ghost" data-act="saveDraft">Salva</button></header>
+    <div class="form">
+      <label class="f">Titolo<input type="text" id="e-title" value="${esc(d.title)}" placeholder="Es. Carta d'identità Riccardo"></label>
+      <div class="row"><label class="f">Tipo<select id="e-type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${t.i} ${esc(t.n)}</option>`).join('')}</select></label>
+      <label class="f">Cartella<select id="e-folder"><option value="">Nessuna</option>${fs.map(f => `<option value="${f.id}" ${f.id === d.folderId ? 'selected' : ''}>${f.icon} ${esc(f.name)}</option>`).join('')}</select></label></div>
+      <label class="f">Tag (separati da virgola)<input type="text" id="e-tags" value="${esc((d.tags || []).join(', '))}" placeholder="es. famiglia, viaggio" autocapitalize="off"></label>
+    </div>
+    <div class="sec-h">Foto e file</div>
+    <div class="form">
+      ${(d.attachments || []).length ? `<div class="atts" style="padding:0">${d.attachments.map(a => `<div class="att">${a.thumb ? `<img src="${a.thumb}" alt="">` : `📄<br>${esc(a.name)}`}<button class="x" data-act="rmAtt" data-a="${a.id}">✕</button></div>`).join('')}</div>` : ''}
+      <div class="row" style="margin-top:8px"><label for="inCam" class="btn picker">📷 Scatta foto</label><label for="inFile" class="btn picker">🖼 Galleria / PDF</label></div>
+    </div>
+    <div class="sec-h">Campi</div>
+    <div class="form" id="e-fields">${(d.fields || []).map(fieldEditor).join('')}
+      <button class="btn" style="width:100%" data-act="addField">＋ Aggiungi campo</button></div>
+    <div class="sec-h">Note</div>
+    <div class="form"><textarea id="e-notes" placeholder="Note libere">${esc(d.notes || '')}</textarea></div>
+    <div class="form"><button class="primary" data-act="saveDraft">Salva</button></div>`;
+}
+function fieldEditor(f){
+  return `<div class="efield" data-fid="${f.id}"><input type="text" class="e-flabel" value="${esc(f.label)}" placeholder="Nome campo">
+    <button class="mini" data-act="rmField" data-f="${f.id}">✕</button>
+    <div class="row2"><input type="text" class="e-fval ${f.secret ? 'sec' : ''}" value="${esc(f.value)}" placeholder="Valore" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <label class="sw"><input type="checkbox" class="e-fsec" ${f.secret ? 'checked' : ''}> nascosto</label></div></div>`;
+}
+function collectDraft(){
+  const d = S.draft; if (!d || !$('#e-title')) return;
+  d.title = $('#e-title').value.trim(); d.type = $('#e-type').value; d.folderId = $('#e-folder').value || null;
+  d.tags = [...new Set($('#e-tags').value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean))];
+  d.notes = $('#e-notes').value;
+  d.fields = $$('.efield').map(el => ({id:el.dataset.fid, label:el.querySelector('.e-flabel').value.trim(), value:el.querySelector('.e-fval').value, secret:el.querySelector('.e-fsec').checked}));
+}
+function newItem(type){
+  return {id:uid(), kind:'item', type, title:'', folderId:(S.folder !== 'all' && S.folder !== 'fav') ? S.folder : null, tags:[],
+    fields:TYPES[type].f.map(([label, sec]) => ({id:uid(), label, value:'', secret:!!sec})), notes:'', attachments:[], fav:false, createdAt:Date.now()};
+}
+async function discardDraft(){
+  for (const id of S.editorBlobs) await idb.del('blobs', id).catch(() => {});
+  S.editorBlobs.clear(); S.draft = null;
+}
+async function saveDraft(){
+  collectDraft(); const d = S.draft;
+  if (!d.title) { d.title = TYPES[d.type]?.n || 'Documento'; }
+  d.fields = d.fields.filter(f => f.label || f.value);
+  const orig = S.records.get(d.id); const isNew = !orig;
+  const origAtt = new Set(((orig && orig.attachments) || []).map(a => a.id)); const newAtt = new Set(d.attachments.map(a => a.id));
+  for (const a of d.attachments) if (!origAtt.has(a.id)) await idb.put('blobq', true, a.id);
+  for (const id of origAtt) if (!newAtt.has(id)) { await idb.put('blobdel', true, id); await idb.del('blobs', id); await idb.del('blobq', id); }
+  S.editorBlobs.clear(); S.draft = null;
+  await saveRecord(d); S.cur = d.id; toast('Salvato');
+  if (isNew) { S.view = 'detail'; history.replaceState({v:'detail'}, ''); render(); } else history.back();
+}
+
+/* ---------------- Foto e file ---------------- */
+async function loadImage(file){
+  try { return await createImageBitmap(file); } catch {}
+  const url = URL.createObjectURL(file);
+  try { const img = new Image(); img.src = url; await img.decode(); return img; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+async function processFile(file){
+  const id = uid(); let data, mime = file.type || 'application/octet-stream', name = file.name || 'file', thumb = null, w = 0, h = 0;
+  if (mime.startsWith('image/')) {
+    const im = await loadImage(file); const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
+    const sc = Math.min(1, 2400 / Math.max(W, H)); w = Math.round(W * sc); h = Math.round(H * sc);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); data = await blob.arrayBuffer();
+    mime = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg';
+    const ts = Math.min(1, 240 / Math.max(w, h)); const t = document.createElement('canvas'); t.width = Math.round(w * ts); t.height = Math.round(h * ts);
+    t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); thumb = t.toDataURL('image/jpeg', 0.6);
+    if (im.close) im.close(); c.width = c.height = 0;
+  } else {
+    if (file.size > 25 * 1024 * 1024) throw new Error('File troppo grande (max 25 MB)');
+    data = await file.arrayBuffer();
+  }
+  await idb.put('blobs', {id, cipher:await seal(S.dek, data, 'blob:' + id)});
+  S.editorBlobs.add(id);
+  return {id, name, mime, size:data.byteLength, w, h, thumb};
+}
+async function onFiles(input){
+  const files = [...input.files]; input.value = '';
+  if (!files.length || !S.draft || !S.dek) return;
+  collectDraft(); busy(true);
+  try { for (const f of files) S.draft.attachments.push(await processFile(f)); }
+  catch (e) { toast('Impossibile aggiungere il file: ' + e.message, 4000); }
+  finally { busy(false); }
+  renderEditor();
+}
+$('#inCam').addEventListener('change', e => onFiles(e.target));
+$('#inFile').addEventListener('change', e => onFiles(e.target));
+document.addEventListener('click', e => { if (e.target.closest('.picker')) S.pickerAt = Date.now(); }, true);
+
+async function shareOrDownload(file){
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(file); const a = document.createElement('a'); a.href = url; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function openViewer(attId){
+  const it = S.records.get(S.cur); const a = it && it.attachments.find(x => x.id === attId); if (!a) return;
+  const v = $('#viewer'); v.classList.remove('hidden');
+  v.innerHTML = `<div class="vb"><button data-act="closeViewer">✕ Chiudi</button><span class="grow"></span><button data-act="shareAtt" data-a="${a.id}">Condividi / salva</button></div><div class="vc">Decifro…</div>`;
+  history.pushState({v:S.view, viewer:true}, '');
+  try {
+    const data = await getBlobData(a.id); const url = URL.createObjectURL(new Blob([data], {type:a.mime})); S.urls.push(url);
+    const c = $('.vc', v); if (!c) return;
+    if (a.mime.startsWith('image/')) c.innerHTML = `<img src="${url}" alt="">`;
+    else if (a.mime === 'application/pdf') c.innerHTML = `<iframe src="${url}" title="PDF"></iframe>`;
+    else c.textContent = 'Anteprima non disponibile: usa Condividi / salva';
+  } catch (e) { const c = $('.vc', v); if (c) c.textContent = e.message; }
+}
+function closeViewer(){ const v = $('#viewer'); if (v.classList.contains('hidden')) return false; v.classList.add('hidden'); v.innerHTML = ''; return true; }
+
+/* ---------------- Impostazioni ---------------- */
+async function renderSettings(){
+  const pin = await kv.get('pin'), bio = await kv.get('bio'), canBio = await bioAvailable();
+  if (S.view !== 'settings') return;
+  const s = S.settings; const last = S.lastSync ? new Date(S.lastSync).toLocaleString('it-IT') : 'mai';
+  app.innerHTML = `<header class="top"><button class="ghost" data-act="back">‹ Indietro</button><span class="grow"></span><b>Impostazioni</b><span class="grow"></span><span style="width:70px"></span></header>
+  <div class="sec-h">Sincronizzazione</div><div class="card">
+    <div class="setting"><div>Stato<small id="syncb2">${esc(S.syncErr || badgeText()[0])} · ultima: ${esc(last)}</small></div><button class="mini" data-act="syncNow">Sincronizza</button></div>
+    <div class="setting"><div>Nextcloud<small>${esc(s.user)} · ${esc(davRoot(s).replace(/^https?:\/\//, '').slice(0, 60))}</small></div><button class="mini" data-act="editNc">Modifica</button></div></div>
+  <div class="sec-h">Sicurezza</div><div class="card">
+    <div class="setting"><div>Blocco automatico<small>Dopo inattività o app in background</small></div>
+      <select id="autolock">${[1,2,5,15].map(m => `<option value="${m}" ${s.autoLock === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></div>
+    <button class="setting" data-act="changePin"><div>${pin ? 'Cambia PIN' : 'Imposta PIN'}<small>Solo su questo dispositivo</small></div>›</button>
+    ${canBio ? `<button class="setting" data-act="toggleBio"><div>Face ID / impronta<small>${bio ? 'Attivo su questo dispositivo' : 'Non attivo'}</small></div>${bio ? 'Disattiva' : 'Attiva'}</button>` : ''}
+    <button class="setting" data-act="changeMaster"><div>Cambia master password<small>Vale per tutti i dispositivi</small></div>›</button></div>
+  <div class="sec-h">Cartelle</div><div class="card">
+    ${folders().map(f => `<button class="setting" data-act="editFolder" data-id="${f.id}"><div>${f.icon} ${esc(f.name)}<small>${items().filter(i => i.folderId === f.id).length} documenti</small></div>›</button>`).join('')}
+    <button class="setting" data-act="newFolder"><div>＋ Nuova cartella</div></button></div>
+  <div class="sec-h">Backup</div><div class="card">
+    <button class="setting" data-act="exportBackup"><div>Esporta backup cifrato<small>Un unico file .json, apribile solo con la master password</small></div>›</button>
+    <button class="setting" data-act="importBackup"><div>Importa backup<small>Unisce i dati a quelli esistenti</small></div>›</button></div>
+  <div class="sec-h">Questo dispositivo</div><div class="card">
+    <button class="setting" data-act="wipeDevice"><div style="color:var(--danger)">Scollega questo dispositivo<small>Cancella i dati locali; quelli su Nextcloud restano</small></div></button></div>
+  <p class="hint" style="text-align:center;margin:16px">Scrigno ${VERSION} · origine ${esc(location.origin)}</p>`;
+  $('#autolock').addEventListener('change', async e => { S.settings.autoLock = +e.target.value; await saveSettings(); toast('Salvato'); });
+}
+
+function folderSheet(f){
+  const cur = f ? f.icon : '📁';
+  openSheet(`<h2>${f ? 'Modifica cartella' : 'Nuova cartella'}</h2><div class="form" style="padding:0 4px">
+    <label class="f">Nome<input type="text" id="fo-name" value="${esc(f ? f.name : '')}" placeholder="Es. Famiglia"></label>
+    <label class="f">Icona</label><div class="icons">${FOLDER_ICONS.map(i => `<label><input type="radio" name="fo-icon" value="${i}" ${i === cur ? 'checked' : ''}><span>${i}</span></label>`).join('')}</div>
+    <button class="primary" data-act="saveFolder" data-id="${f ? f.id : ''}">Salva</button>
+    ${f ? `<button class="danger-b" style="width:100%;margin:12px 0 0" data-act="delFolder" data-id="${f.id}">Elimina cartella</button>` : ''}</div>`);
+  setTimeout(() => $('#fo-name')?.focus(), 50);
+}
+function pinSheet(){
+  openSheet(`<h2>Nuovo PIN</h2><div class="form" style="padding:0 4px">
+    <label class="f">PIN (6 cifre)<input type="password" id="np1" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <label class="f">Ripeti<input type="password" id="np2" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <button class="primary" data-act="savePin">Salva PIN</button></div>`);
+}
+
+/* ---------------- Backup ---------------- */
+async function exportBackup(){
+  busy(true);
+  try {
+    const header = await kv.get('header'); const recs = await idb.all('records'); const blobs = await idb.all('blobs');
+    const have = new Set(blobs.map(b => b.id)); let miss = 0;
+    for (const it of items()) for (const a of (it.attachments || [])) if (!have.has(a.id)) miss++;
+    const out = {format:'scrigno-backup', v:1, created:Date.now(), header,
+      records:recs.map(r => ({id:r.id, c:b64(r.cipher)})), blobs:blobs.map(b => ({id:b.id, c:b64(b.cipher)}))};
+    const file = new File([JSON.stringify(out)], `scrigno-backup-${new Date().toISOString().slice(0, 10)}.json`, {type:'application/json'});
+    busy(false);
+    if (miss) toast(`Attenzione: ${miss} file non ancora scaricati non sono nel backup`, 5000);
+    await shareOrDownload(file);
+  } catch (e) { busy(false); toast(e.message, 4000); }
+}
+$('#inImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !S.dek) return;
+  let data; try { data = JSON.parse(await f.text()); if (data.format !== 'scrigno-backup') throw 0; } catch { return toast('File di backup non valido'); }
+  S._import = data;
+  openSheet(`<h2>Importa backup</h2><p class="hint" style="margin:0 4px">Inserisci la master password con cui era protetto il backup.</p>
+    <div class="form" style="padding:0 4px"><label class="f">Master password del backup<input type="password" id="ip-pw"></label>
+    <button class="primary" data-act="doImport">Importa</button></div>`);
+});
+async function doImport(){
+  const data = S._import; const pw = $('#ip-pw').value; busy(true);
+  try {
+    const raw2 = await openHeader(data.header, pw); const k2 = await importDek(raw2); let nr = 0, nb = 0;
+    const local = new Set(await idb.keys('blobs'));
+    for (const b of data.blobs || []) {
+      if (local.has(b.id)) continue;
+      const plain = await unseal(k2, unb64(b.c), 'blob:' + b.id);
+      await idb.put('blobs', {id:b.id, cipher:await seal(S.dek, plain, 'blob:' + b.id)}); await idb.put('blobq', true, b.id); nb++;
+    }
+    for (const r of data.records || []) {
+      const obj = await openJSON(k2, unb64(r.c), 'rec:' + r.id); const cur = S.records.get(r.id);
+      if (!cur || obj.updatedAt > cur.updatedAt) {
+        const cipher = await sealJSON(S.dek, obj, 'rec:' + obj.id);
+        await idb.put('records', {id:obj.id, cipher, updatedAt:obj.updatedAt, etag:null, dirty:true}); S.records.set(obj.id, obj); nr++;
+      }
+    }
+    raw2.fill(0); S._import = null; closeSheet(); busy(false); toast(`Importati ${nr} elementi e ${nb} file`, 4000);
+    refreshPending(); scheduleSync(300); render();
+  } catch (e) { busy(false); toast(friendly(e), 4000); }
+}
+
+/* ---------------- Azioni ---------------- */
+const ACT = {
+  closeSheet, closeViewer: () => { if (closeViewer()) history.back(); },
+  /* setup */
+  setupGo(){ S.setup.step = 'nc'; renderSetup(); },
+  async ncConnect(){
+    const cfg = {url:$('#s-url').value.trim(), user:$('#s-user').value.trim(), pass:$('#s-pass').value};
+    if (!cfg.url || !cfg.user || !cfg.pass) return toast('Compila tutti i campi');
+    if (!/^https:\/\//i.test(cfg.url)) return toast('L\'indirizzo deve iniziare con https://');
+    busy(true);
+    try {
+      await testNc(cfg); await ensureDirs(cfg);
+      const r = await dav(cfg, 'GET', '/vault.json'); S.setup.cfg = cfg;
+      if (r.status === 200) { S.setup.header = await r.json(); S.setup.step = 'join'; }
+      else if (r.status === 404) S.setup.step = 'create';
+      else throw httpErr(r);
+      renderSetup();
+    } catch (e) { toast(friendly(e), 7000); } finally { busy(false); }
+  },
+  async setupCreate(){
+    const a = $('#s-pw1').value, b = $('#s-pw2').value;
+    if (a.length < 10) return toast('Almeno 10 caratteri'); if (a !== b) return toast('Le password non coincidono');
+    busy(true);
+    try {
+      const raw = rnd(32); const header = await makeHeader(a, raw);
+      const r = await dav(S.setup.cfg, 'PUT', '/vault.json', {body:JSON.stringify(header)}); if (!r.ok) throw httpErr(r);
+      Object.assign(S.setup, {dekRaw:raw, header, created:true, step:'pin'}); renderSetup();
+    } catch (e) { toast(friendly(e), 5000); } finally { busy(false); }
+  },
+  async setupJoin(){
+    busy(true);
+    try { S.setup.dekRaw = await openHeader(S.setup.header, $('#s-pw').value); S.setup.step = 'pin'; renderSetup(); }
+    catch (e) { toast(e.message); } finally { busy(false); }
+  },
+  async setupPin(){
+    const a = $('#s-pin1').value, b = $('#s-pin2').value;
+    if (!/^\d{6}$/.test(a)) return toast('Il PIN deve avere 6 cifre'); if (a !== b) return toast('I PIN non coincidono');
+    busy(true);
+    try {
+      const st = S.setup; const dek = await importDek(st.dekRaw);
+      await kv.set('header', st.header);
+      await kv.set('settings', await sealJSON(dek, {url:st.cfg.url, user:st.cfg.user, pass:st.cfg.pass, autoLock:2}, 'settings'));
+      await setPin(st.dekRaw, a);
+      busy(false);
+      if (await bioAvailable()) { st.step = 'bio'; renderSetup(); } else ACT.setupFinish();
+    } catch (e) { busy(false); toast(e.message, 4000); }
+  },
+  async setupBio(){
+    try { await bioEnroll(S.setup.dekRaw); toast('Biometria attivata'); } catch (e) { toast('Biometria non disponibile: ' + (e.message || e.name), 4500); }
+    ACT.setupFinish();
+  },
+  async setupFinish(){
+    const st = S.setup; S.setup = null; await unlockWith(st.dekRaw);
+    if (st.created) { let i = 0; for (const [name, icon] of DEFAULT_FOLDERS) await saveRecord({id:uid(), kind:'folder', name, icon, order:i++}); render(); }
+  },
+  /* sblocco */
+  async pin(el){ if (S.pinBuf.length >= 6) return; S.pinBuf += el.dataset.d; updateDots(); if (S.pinBuf.length === 6) { busy(true); try { await tryPin(); } finally { busy(false); } } },
+  pinDel(){ S.pinBuf = S.pinBuf.slice(0, -1); updateDots(); },
+  useMaster(){ renderLock('master'); }, usePin(){ renderLock('pin'); },
+  async bio(){ try { const raw = await bioUnlockRaw(); await unlockWith(raw); } catch (e) { if (e.name !== 'NotAllowedError') toast(e.message, 4000); } },
+  async unlockMaster(){
+    const pw = $('#mpw').value; if (!pw) return; busy(true);
+    try {
+      const raw = await openHeader(await kv.get('header'), pw); const hadPin = !!(await kv.get('pin'));
+      busy(false); await unlockWith(raw); if (!hadPin) { pinSheet(); toast('Imposta un nuovo PIN'); }
+    } catch (e) { busy(false); toast(e.message); }
+  },
+  lock,
+  /* lista */
+  folder(el){ S.folder = el.dataset.id; renderList(); },
+  tag(el){ S.tag = S.tag === el.dataset.t ? null : el.dataset.t; renderList(); },
+  syncNow(){ sync(true); },
+  settings(){ go('settings'); },
+  add(){ openSheet(`<h2>Cosa vuoi aggiungere?</h2><div class="types">${Object.entries(TYPES).map(([k, t]) => `<button data-act="newType" data-t="${k}"><b>${t.i}</b>${esc(t.n)}</button>`).join('')}</div>`); },
+  newType(el){ closeSheet(); S.draft = newItem(el.dataset.t); S.editorBlobs.clear(); go('edit'); },
+  open(el){ S.cur = el.dataset.id; S.revealed.clear(); go('detail'); },
+  /* dettaglio */
+  back(){ history.back(); },
+  edit(){ S.draft = structuredClone(S.records.get(S.cur)); S.editorBlobs.clear(); go('edit'); },
+  async fav(){ const it = structuredClone(S.records.get(S.cur)); it.fav = !it.fav; await saveRecord(it); renderDetail(); },
+  reveal(el){ const id = el.dataset.f; S.revealed.has(id) ? S.revealed.delete(id) : S.revealed.add(id); renderDetail(); },
+  async copy(el){
+    const f = S.records.get(S.cur).fields.find(x => x.id === el.dataset.f);
+    try { await navigator.clipboard.writeText(f.value); toast(f.secret ? 'Copiato · lo cancello dagli appunti tra 45 s' : 'Copiato');
+      if (f.secret) setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), 45000);
+    } catch { toast('Copia non riuscita'); }
+  },
+  openAtt(el){ openViewer(el.dataset.a); },
+  async shareAtt(el){
+    const it = S.records.get(S.cur); const a = it.attachments.find(x => x.id === el.dataset.a);
+    try { const data = await getBlobData(a.id); await shareOrDownload(new File([data], a.name, {type:a.mime})); } catch (e) { toast(e.message); }
+  },
+  async delItem(){
+    const it = S.records.get(S.cur); if (!confirm(`Eliminare "${it.title}" da tutti i dispositivi?`)) return;
+    for (const a of (it.attachments || [])) { await idb.put('blobdel', true, a.id); await idb.del('blobs', a.id); await idb.del('blobq', a.id); }
+    await saveRecord({id:it.id, kind:'item', deleted:true}); toast('Eliminato'); history.back();
+  },
+  /* editor */
+  saveDraft,
+  addField(){ collectDraft(); S.draft.fields.push({id:uid(), label:'', value:'', secret:false}); renderEditor(); const l = $$('.e-flabel'); l[l.length - 1]?.focus(); },
+  rmField(el){ collectDraft(); S.draft.fields = S.draft.fields.filter(f => f.id !== el.dataset.f); renderEditor(); },
+  async rmAtt(el){
+    collectDraft(); const id = el.dataset.a; S.draft.attachments = S.draft.attachments.filter(a => a.id !== id);
+    if (S.editorBlobs.has(id)) { S.editorBlobs.delete(id); await idb.del('blobs', id); }
+    renderEditor();
+  },
+  /* cartelle */
+  newFolder(){ folderSheet(null); },
+  editFolder(el){ folderSheet(S.records.get(el.dataset.id)); },
+  async saveFolder(el){
+    const name = $('#fo-name').value.trim(); if (!name) return toast('Dai un nome alla cartella');
+    const icon = ($('input[name=fo-icon]:checked') || {}).value || '📁';
+    const f = el.dataset.id ? structuredClone(S.records.get(el.dataset.id)) : {id:uid(), kind:'folder', order:folders().length};
+    f.name = name; f.icon = icon; await saveRecord(f); closeSheet(); render();
+  },
+  async delFolder(el){
+    const f = S.records.get(el.dataset.id); const inside = items().filter(i => i.folderId === f.id);
+    if (!confirm(`Eliminare la cartella "${f.name}"?${inside.length ? ` I ${inside.length} documenti restano, senza cartella.` : ''}`)) return;
+    for (const it of inside) { const c = structuredClone(it); c.folderId = null; await saveRecord(c); }
+    await saveRecord({id:f.id, kind:'folder', deleted:true});
+    if (S.folder === f.id) S.folder = 'all'; closeSheet(); render();
+  },
+  /* impostazioni */
+  editNc(){
+    const s = S.settings;
+    openSheet(`<h2>Nextcloud</h2><div class="form" style="padding:0 4px">
+      <label class="f">Indirizzo WebDAV<input type="url" id="n-url" value="${esc(s.url)}" autocapitalize="off"></label>
+      <label class="f">Nome utente<input type="text" id="n-user" value="${esc(s.user)}" autocapitalize="off"></label>
+      <label class="f">Password per app (lascia vuoto per non cambiarla)<input type="password" id="n-pass" autocomplete="off"></label>
+      <p class="hint">Deve puntare allo stesso archivio, altrimenti i dati non si sincronizzano.</p>
+      <button class="primary" data-act="saveNc">Verifica e salva</button></div>`);
+  },
+  async saveNc(){
+    const cfg = {...S.settings, url:$('#n-url').value.trim(), user:$('#n-user').value.trim()}; const p = $('#n-pass').value; if (p) cfg.pass = p;
+    busy(true);
+    try { await testNc(cfg); S.settings = cfg; S.dirsOk = false; await saveSettings(); closeSheet(); toast('Collegamento aggiornato'); sync(true); render(); }
+    catch (e) { toast(friendly(e), 5000); } finally { busy(false); }
+  },
+  changePin(){ pinSheet(); },
+  async savePin(){
+    const a = $('#np1').value, b = $('#np2').value;
+    if (!/^\d{6}$/.test(a)) return toast('Il PIN deve avere 6 cifre'); if (a !== b) return toast('I PIN non coincidono');
+    busy(true); try { await setPin(S.dekRaw, a); closeSheet(); toast('PIN salvato'); if (S.view === 'settings') render(); } finally { busy(false); }
+  },
+  async toggleBio(){
+    if (await kv.get('bio')) { await kv.del('bio'); toast('Biometria disattivata'); }
+    else { try { await bioEnroll(S.dekRaw); toast('Biometria attivata'); } catch (e) { toast('Non disponibile: ' + (e.message || e.name), 5000); } }
+    render();
+  },
+  changeMaster(){
+    openSheet(`<h2>Cambia master password</h2><div class="form" style="padding:0 4px">
+      <label class="f">Master password attuale<input type="password" id="m0" autocomplete="current-password"></label>
+      <label class="f">Nuova (almeno 10 caratteri)<input type="password" id="m1" autocomplete="new-password"></label>
+      <label class="f">Ripeti nuova<input type="password" id="m2" autocomplete="new-password"></label>
+      <p class="hint">Serve la connessione. Gli altri dispositivi continuano a funzionare con il loro PIN; per collegarne di nuovi userai la nuova password.</p>
+      <button class="primary" data-act="saveMaster">Cambia</button></div>`);
+  },
+  async saveMaster(){
+    const a = $('#m1').value, b = $('#m2').value; if (a.length < 10) return toast('Almeno 10 caratteri'); if (a !== b) return toast('Le password non coincidono');
+    if (!navigator.onLine) return toast('Serve la connessione');
+    busy(true);
+    try {
+      const raw = await openHeader(await kv.get('header'), $('#m0').value);
+      if (raw.some((x, i) => x !== S.dekRaw[i])) throw new Error('Password attuale non valida per questo archivio');
+      const header = await makeHeader(a, S.dekRaw);
+      const r = await dav(S.settings, 'PUT', '/vault.json', {body:JSON.stringify(header)}); if (!r.ok) throw httpErr(r);
+      await kv.set('header', header); closeSheet(); toast('Master password cambiata');
+    } catch (e) { toast(friendly(e), 5000); } finally { busy(false); }
+  },
+  exportBackup, importBackup(){ $('#inImport').click(); }, doImport,
+  async wipeDevice(){
+    await refreshPending();
+    const warn = S.pending ? `\n\nATTENZIONE: ${S.pending} modifiche non sono ancora su Nextcloud e andranno perse.` : '';
+    if (!confirm('Cancellare tutti i dati di Scrigno da questo dispositivo?' + warn)) return;
+    lock(); if (_db) { _db.close(); _db = null; }
+    await new Promise(r => { const q = indexedDB.deleteDatabase('scrigno'); q.onsuccess = q.onerror = q.onblocked = r; });
+    location.reload();
+  },
+};
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACT[el.dataset.act]; if (!fn) return;
+  e.preventDefault();
+  try { await fn(el, e); } catch (err) { console.error(err); busy(false); toast(err.message || 'Errore', 4000); }
+});
+
+/* ---------------- Navigazione (tasto indietro Android) ---------------- */
+window.addEventListener('popstate', e => {
+  if (!S.dek) return;
+  if (closeViewer()) return;
+  if (!$('#sheet').classList.contains('hidden')) closeSheet();
+  if (S.view === 'edit' && S.draft) discardDraft();
+  const v = (e.state && e.state.v) || 'list';
+  S.view = (v === 'edit' && !S.draft) ? (S.cur && S.records.has(S.cur) ? 'detail' : 'list') : v;
+  render();
+});
+
+/* ---------------- Blocco automatico e sync periodico ---------------- */
+['pointerdown', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, () => { S.activity = Date.now(); }, {passive:true}));
+const lockMs = () => ((S.settings && S.settings.autoLock) || 2) * 60000;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { S.hiddenAt = Date.now(); return; }
+  if (!S.dek) return;
+  const inPicker = Date.now() - S.pickerAt < 10 * 60000;
+  if (!inPicker && Date.now() - S.hiddenAt > lockMs()) return lock();
+  S.activity = Date.now(); sync();
+});
+setInterval(() => {
+  if (!S.dek) return;
+  if (Date.now() - S.activity > lockMs() && Date.now() - S.pickerAt > 10 * 60000) return lock();
+  if (!document.hidden) sync();
+}, 60000);
+window.addEventListener('online', () => { updateBadge(); sync(); });
+window.addEventListener('offline', updateBadge);
+
+/* ---------------- Avvio ---------------- */
+(async function boot(){
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  try {
+    const header = await kv.get('header'), settings = await kv.get('settings');
+    if (!header || !settings) return renderSetup();
+    renderLock();
+  } catch (e) { app.innerHTML = `<div class="setup"><h1>Errore</h1><p>${esc(e.message)}</p></div>`; }
+})();
+</script>
+</body>
+</html>
