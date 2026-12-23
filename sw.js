@@ -1,6 +1,6 @@
 // Scrigno service worker: rende l'app disponibile offline.
 // Quando pubblichi una nuova versione, cambia il numero qui sotto.
-const CACHE = 'scrigno-1.0.0';
+const CACHE = 'scrigno-1.1.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
